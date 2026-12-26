@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard | Cyber Security Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">PHISH<span>GUARD</span></div>
+    <div>AI Security Dashboard</div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="tag">AI POWERED CYBER SECURITY</div>
+
+        <h1>
+            Detect Phishing.<br>
+            <span>Stay Protected.</span>
+        </h1>
+
+        <p>
+            Protect yourself from suspicious websites.
+            Enter a URL and analyse it using our
+            machine learning model.
+        </p>
+
+        <form action="/scan" method="POST" class="scan-form">
+            <input
+                type="text"
+                name="url"
+                placeholder="https://example.com"
+                required
+            >
+
+            <button type="submit">SCAN WEBSITE</button>
+        </form>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if result %}
+        <div class="result-box">
+            <h2>
+                {% if result == 'Phishing' %}
+                    ⚠ Phishing Website Detected
+                {% else %}
+                    ✓ Legitimate Website
+                {% endif %}
+            </h2>
+
+            <p>URL: {{ scanned_url }}</p>
+            <p>Phishing probability: {{ confidence }}%</p>
+
+            <a href="/" class="back-btn">BACK TO DASHBOARD</a>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>TOTAL SCANS</p>
+            <h2>{{ total }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>PHISHING DETECTED</p>
+            <h2 class="red">{{ phishing }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>LEGITIMATE WEBSITES</p>
+            <h2 class="green">{{ safe }}</h2>
+        </div>
+
+    </section>
+
+    <section class="how-section">
+        <h2>HOW IT WORKS</h2>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <h3>01 / URL ANALYSIS</h3>
+                <p>Examines URL characteristics and patterns.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>02 / ML DETECTION</h3>
+                <p>Uses a Random Forest classification model.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>03 / INSTANT RESULT</h3>
+                <p>Displays the model's classification.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="history-section">
+
+        <div class="history-header">
+            <h2>SCAN HISTORY</h2>
+
+            <!-- Direct route instead of url_for -->
+            <form action="/clear-history" method="POST"
+                  onsubmit="return confirm('Clear all scan history?');">
+
+                <button type="submit" class="clear-btn">
+                    CLEAR HISTORY
+                </button>
+
+            </form>
+        </div>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>WEBSITE URL</th>
+                        <th>RESULT</th>
+                        <th>CONFIDENCE</th>
+                        <th>DATE</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in history %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.url }}</td>
+
+                        <td>
+                            {% if item.result == 'Phishing' %}
+                                <span class="red">PHISHING</span>
+                            {% else %}
+                                <span class="green">LEGITIMATE</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.confidence }}%</td>
+                        <td>{{ item.scanned_at or 'N/A' }}</td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="5">
+                            No scan history available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </section>
+
+    <section class="security-note">
+        <h3>YOUR ONLINE SAFETY MATTERS</h3>
+        <p>
+            PhishGuard analyses website URL patterns
+            using machine learning to help identify
+            suspicious websites. Results are predictions,
+            not guarantees of website safety.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    <h3>PHISH<span>GUARD</span></h3>
+    <p>AI Powered Phishing Detection System</p>
+    <p>© 2026 PhishGuard</p>
+</footer>
+
+</body>
+</html>
